@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#c9c5b5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LIVING.WIP">
+<title>LIVING.WIP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+:root{
+  --lcd0:#0f380f; --lcd1:#306230; --lcd2:#8bac0f; --lcd3:#9bbc0f;
+  --shell:#c9c5b5; --shell-d:#a9a595; --bezel:#4a4a58; --btn:#8b2252;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2b2b33;font-family:'Press Start 2P',ui-monospace,Menlo,monospace;overscroll-behavior:none}
+body{display:flex;justify-content:center;align-items:flex-start;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.gb{width:100%;max-width:440px;min-height:100vh;background:var(--shell);border-radius:0 0 40px 40px;padding:18px 18px 28px;
+  box-shadow:inset -6px -6px 0 var(--shell-d), inset 4px 4px 0 #e2dfd2;position:relative}
+.bezel{background:var(--bezel);border-radius:14px 14px 48px 14px;padding:14px 16px 18px}
+.bezel-top{display:flex;justify-content:space-between;color:#9a9ab0;font-size:7px;margin-bottom:8px;letter-spacing:1px}
+.led{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d33;margin-right:6px;box-shadow:0 0 6px #f55}
+.screen{background:var(--lcd3);color:var(--lcd0);border:4px solid #2a2a33;min-height:470px;padding:10px;position:relative;overflow:hidden;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(15,56,15,.06) 0 1px,transparent 1px 3px)}
+h1{font-size:13px;margin:2px 0 4px;line-height:1.4}
+.sub{font-size:7px;line-height:1.8;color:var(--lcd1)}
+.hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--lcd0);padding-bottom:8px;margin-bottom:10px;gap:8px}
+.pct{font-size:9px}
+.week{display:flex;gap:5px;margin:0 0 10px}
+.wd{flex:1;text-align:center;font-size:7px;padding:7px 0 6px;border:2px dashed var(--lcd1);color:var(--lcd1)}
+.wd.s{border:3px solid var(--lcd0);color:var(--lcd0);padding:6px 0 5px}
+.wd.d{background:var(--lcd0);color:var(--lcd3);border-color:var(--lcd0)}
+.wd.t{box-shadow:0 4px 0 -1px var(--lcd0)}
+.item{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--lcd2);border:3px solid var(--lcd0);
+  padding:10px;margin-bottom:9px;cursor:pointer;box-shadow:3px 3px 0 var(--lcd0)}
+.item:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--lcd0)}
+.item .nm{font-size:9px;line-height:1.5;margin-bottom:7px}
+.item .meta{font-size:7px;color:var(--lcd1);display:flex;justify-content:space-between;align-items:center;line-height:1.6}
+.dots{display:flex;gap:4px}
+.dot{width:9px;height:9px;border:2px solid var(--lcd0);background:transparent}
+.dot.on{background:var(--lcd0)}
+.item.done{background:var(--lcd1);color:var(--lcd3)}
+.item.done .meta{color:var(--lcd3)} .item.done .dot{border-color:var(--lcd3)} .item.done .dot.on{background:var(--lcd3)}
+.banner{font-size:8px;text-align:center;border:3px dashed var(--lcd0);padding:8px;margin:6px 0 10px;line-height:1.7}
+canvas{display:block;width:100%;background:var(--lcd2);border:3px solid var(--lcd0);image-rendering:pixelated;aspect-ratio:4/3}
+.steps{font-size:7px;line-height:1.9;margin:10px 0 0;padding:0 0 0 14px}
+.steps li{margin-bottom:5px}
+.timer{font-size:26px;text-align:center;margin:12px 0 4px;letter-spacing:2px}
+.timer.run{animation:blink 1s steps(2) infinite}
+.big{font-size:24px;text-align:center;margin:10px 0 2px;letter-spacing:1px}
+.unit{font-size:7px;text-align:center;color:var(--lcd1);margin-bottom:2px}
+@keyframes blink{50%{opacity:.55}}
+.bar{height:10px;border:3px solid var(--lcd0);margin:0 0 10px;background:var(--lcd2)}
+.bar>i{display:block;height:100%;background:var(--lcd0);width:0}
+.label{font-size:7px;margin:10px 0 0;color:var(--lcd1);text-align:center;line-height:1.7}
+.clabel{font-size:7px;margin:12px 0 6px;color:var(--lcd1)}
+.checks{display:flex;gap:8px;flex-wrap:wrap}
+.chk{width:30px;height:30px;border:3px solid var(--lcd0);background:var(--lcd2);font:inherit;font-size:14px;color:var(--lcd0);padding:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;line-height:1}
+.chk.on{background:var(--lcd0);color:var(--lcd3)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:7px;margin-top:10px}
+.adj{display:flex;align-items:center;gap:6px}
+.adj button{font:inherit;font-size:10px;width:24px;height:24px;border:3px solid var(--lcd0);background:var(--lcd2);color:var(--lcd0);cursor:pointer;padding:0}
+.adj b{min-width:58px;text-align:center;font-size:8px;font-weight:normal}
+.btns{display:flex;gap:8px;margin-top:12px}
+.sbtn{flex:1;font:inherit;font-size:8px;padding:11px 4px;border:3px solid var(--lcd0);background:var(--lcd0);color:var(--lcd3);cursor:pointer}
+.sbtn.alt{background:var(--lcd2);color:var(--lcd0)}
+.sbtn:active{transform:translateY(2px)}
+.shell-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding:0 8px}
+.dpad{position:relative;width:96px;height:96px}
+.dpad i{position:absolute;background:#2a2a33;border-radius:3px}
+.dpad .h{left:0;top:32px;width:96px;height:32px}.dpad .v{left:32px;top:0;width:32px;height:96px}
+.ab{display:flex;gap:16px;transform:rotate(-22deg);margin-right:6px}
+.ab button{width:54px;height:54px;border-radius:50%;border:0;background:var(--btn);box-shadow:inset -4px -4px 0 #5e1238,2px 3px 0 var(--shell-d);
+  color:#e9a;font:inherit;font-size:11px;cursor:pointer}
+.ab button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 #5e1238}
+.ab button:nth-child(2){margin-top:-14px}
+.ab-wrap{text-align:center}
+.pills{display:flex;justify-content:center;gap:18px;margin-top:14px;font-size:7px;color:#7d7a6c}
+.pills span{display:block;width:56px;height:12px;background:#9d998a;border-radius:8px;transform:rotate(-22deg);margin:0 auto 6px}
+.foot{font-size:6px;color:var(--lcd1);text-align:center;margin-top:14px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="gb">
+  <div class="bezel">
+    <div class="bezel-top"><span><span class="led"></span>POWER</span><span>LIVING.WIP</span></div>
+    <div class="screen" id="screen"></div>
+  </div>
+  <div class="shell-bottom">
+    <div class="dpad"><i class="h"></i><i class="v"></i></div>
+    <div class="ab-wrap">
+      <div class="ab"><button id="btnB" aria-label="B back">B</button><button id="btnA" aria-label="A main action">A</button></div>
+      <div class="pills"><div><span></span>B: BACK</div><div><span></span>A: GO</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+const EX = [
+  { id:'goblet', name:'GOBLET SQUAT', tag:'SQUAT', sets:3, reps:'10-12', rest:60, dbs:1, w:25,
+    steps:[
+      'Hold one dumbbell upright against your chest, elbows pointing down.',
+      'Feet a little wider than your shoulders, toes slightly out.',
+      'Sit your hips down and back, chest tall, until your thighs are about parallel to the floor.',
+      'Push through your whole foot to stand.'] },
+  { id:'press', name:'DB FLOOR PRESS', tag:'PUSH', sets:3, reps:'10-15', rest:60, dbs:2, w:20,
+    steps:[
+      'Lie on your back, knees bent, feet flat. Dumbbells above your chest.',
+      'Lower slowly until your upper arms touch the floor, elbows about 45° from your sides.',
+      'Press back up until your arms are straight.'] },
+  { id:'row', name:'SINGLE-ARM ROW', tag:'PULL', sets:3, reps:'10-12', perSide:true, rest:45, dbs:1, w:25,
+    steps:[
+      'Rest one hand on the couch or a sturdy chair. Hinge forward with a flat back.',
+      'Let the dumbbell hang under your shoulder.',
+      'Pull your elbow toward your hip and squeeze your shoulder blade. Lower slowly.',
+      'Finish all reps on one side, switch, then take your rest.'] },
+  { id:'rdl', name:'DUMBBELL RDL', tag:'HINGE', sets:3, reps:'10-12', rest:60, dbs:2, w:25,
+    steps:[
+      'Stand tall with dumbbells in front of your thighs, knees slightly bent.',
+      'Push your hips straight back. Slide the dumbbells down your legs, back flat.',
+      'Stop when you feel a stretch in your hamstrings.',
+      'Squeeze your glutes to stand back up.'] },
+  { id:'ohp', name:'STANDING DB PRESS', tag:'OVERHEAD', sets:3, reps:'8-12', rest:60, dbs:2, w:15,
+    steps:[
+      'Stand tall, dumbbells at shoulder height. Squeeze your glutes, ribs down.',
+      'Press straight overhead until your arms are fully extended.',
+      'Lower back to your shoulders with control.'] },
+  { id:'plank', name:'FOREARM PLANK', tag:'CORE', sets:3, hold:35, rest:30, dbs:0,
+    steps:[
+      'Forearms on the floor, elbows right under your shoulders.',
+      'Body in one straight line from head to heels.',
+      'Squeeze your abs and glutes. Do not let your hips sag or pike up.',
+      'Breathe steadily until the timer ends.'] }
+];
+
+/* ---------- STATE ---------- */
+const KEY='living-wip-v1';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+let S;
+function load(){
+  try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+  S.w=S.w||{}; S.hist=S.hist||{};
+  if(S.date!==today()){S.date=today();S.done={}}
+  S.done=S.done||{};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const wt=e=>S.w[e.id]!=null?S.w[e.id]:e.w;
+const done=e=>Math.min(S.done[e.id]||0,e.sets);
+const allDone=()=>EX.every(e=>done(e)>=e.sets);
+function checkHistory(){S.hist[S.date]=allDone()?1:0;save()}
+function weekDays(){
+  const d=new Date(),dow=(d.getDay()+6)%7,mon=new Date(d);mon.setDate(d.getDate()-dow);
+  return Array.from({length:7},(_,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);
+    return {key:ymd(x),label:'MTWTFSS'[i],sched:i===0||i===2||i===4,today:i===dow}});
+}
+
+/* ---------- AUDIO / HAPTICS ---------- */
+let AC;
+const unlockAudio=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
+function beep(times=3){
+  try{
+    unlockAudio();
+    for(let i=0;i<times;i++){
+      const o=AC.createOscillator(),g=AC.createGain();
+      o.type='square';o.frequency.value=i===times-1?1046:784;
+      g.gain.value=.08;o.connect(g);g.connect(AC.destination);
+      const t=AC.currentTime+i*.18;o.start(t);o.stop(t+.12);
+    }
+  }catch(e){}
+  if(navigator.vibrate)navigator.vibrate(times>1?[150,80,150]:60);
+}
+let wake=null;
+async function wakeOn(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+function wakeOff(){try{if(wake){wake.release();wake=null}}catch(e){}}
+
+/* ---------- PIXEL ART ---------- */
+const CW=64, CH=48;
+// joints: head, sh(oulder), hip, knee, foot, el(bow), hand — A = start pose, B = end pose
+const ART={
+  goblet:{ A:{head:[32,5],sh:[31,11],hip:[30,24],knee:[31,35],foot:[31,43],el:[34,18],hand:[36,13]},
+           B:{head:[35,16],sh:[32,22],hip:[26,34],knee:[36,35],foot:[31,43],el:[34,27],hand:[37,23]}, db:['hand','v'] },
+  press: { A:{head:[5,40],sh:[14,40],hip:[30,41],knee:[38,34],foot:[44,43],el:[19,43],hand:[18,35]},
+           B:{head:[5,40],sh:[14,40],hip:[30,41],knee:[38,34],foot:[44,43],el:[15,32],hand:[15,24]}, db:['hand','end'] },
+  row:   { A:{head:[41,21],sh:[36,24],hip:[23,27],knee:[24,36],foot:[25,43],el:[36,31],hand:[36,38],sup:[44,31]},
+           B:{head:[41,21],sh:[36,24],hip:[23,27],knee:[24,36],foot:[25,43],el:[29,23],hand:[33,29],sup:[44,31]}, db:['hand','h'],
+           scene:R=>{R(43,32,18,13,'#0f380f');R(44,33,16,11,'#306230');R(55,22,6,11,'#0f380f');R(56,23,4,9,'#306230')} },
+  rdl:   { A:{head:[33,5],sh:[31,11],hip:[30,24],knee:[31,35],foot:[31,43],el:[32,18],hand:[34,25]},
+           B:{head:[41,19],sh:[35,21],hip:[22,26],knee:[28,35],foot:[31,43],el:[36,28],hand:[36,35]}, db:['hand','end'] },
+  ohp:   { sc:.74,
+           A:{head:[32,5],sh:[31,11],hip:[30,24],knee:[31,35],foot:[31,43],el:[35,16],hand:[34,8]},
+           B:{head:[32,5],sh:[31,11],hip:[30,24],knee:[31,35],foot:[31,43],el:[32,2],hand:[32,-7]}, db:['hand','h'] },
+  plank: { A:{head:[51,33],sh:[44,35],hip:[28,38],knee:[18,41],foot:[8,43],el:[44,42],hand:[54,43]},
+           B:{head:[51,33],sh:[44,35],hip:[28,39],knee:[18,41],foot:[8,43],el:[44,42],hand:[54,43]}, db:null }
+};
+function art(cv,id,t){
+  const c=cv.getContext('2d');cv.width=CW;cv.height=CH;
+  c.fillStyle='#8bac0f';c.fillRect(0,0,CW,CH);
+  const D='#0f380f',M='#306230',L='#9bbc0f';
+  const R=(x,y,w,h,col=D)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)};
+  const seg=(a,b,w)=>{const n=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]),1);
+    for(let i=0;i<=n;i++)R(a[0]+(b[0]-a[0])*i/n-w/2,a[1]+(b[1]-a[1])*i/n-w/2,w,w)};
+  // living room: window on the wall + floor
+  R(3,4,13,10,M);R(4,5,11,8,'#8bac0f');R(9,5,1,8,M);R(4,9,11,1,M);
+  R(0,45,CW,3,M);
+  const P=ART[id],sc=P.sc||1;
+  const p=id==='plank'?(1-Math.cos(t*1.6))/2:(1-Math.cos(t*2.4))/2;
+  if(P.scene)P.scene(R);
+  const T=q=>[31+(q[0]-31)*sc,44+(q[1]-44)*sc], j={};
+  for(const k in P.A){const a=P.A[k],b=P.B[k];j[k]=T([a[0]+(b[0]-a[0])*p,a[1]+(b[1]-a[1])*p])}
+  if(j.sup)seg(j.sh,j.sup,2);                          // supporting arm
+  seg(j.hip,j.knee,3);seg(j.knee,j.foot,3);R(j.foot[0]-2,j.foot[1]+1,6,2); // leg + foot
+  seg(j.hip,j.sh,5);seg(j.sh,j.head,3);                // torso + neck
+  seg(j.sh,j.el,3);seg(j.el,j.hand,2);                 // arm
+  R(j.head[0]-3,j.head[1]-3,6,6);R(j.head[0]-2,j.head[1]-2,4,4,L);   // head
+  if(P.db){
+    const [x,y]=j[P.db[0]].map(Math.round),o=P.db[1];
+    if(o==='h'){R(x-3,y,6,1);R(x-5,y-2,2,5);R(x+3,y-2,2,5)}
+    if(o==='v'){R(x,y-3,1,7);R(x-2,y-5,5,2);R(x-2,y+3,5,2)}
+    if(o==='end'){R(x-3,y-2,6,4);R(x-2,y-3,4,6);R(x-1,y-1,2,2,L)}
+  }
+}
+
+/* ---------- VIEWS ---------- */
+const $=s=>document.querySelector(s);
+const screen=$('#screen');
+let view='list', T=null, anim=null, tick=null;
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const cur=()=>EX.find(x=>x.id===view);
+const target=e=>e.hold?e.hold+'S HOLD':e.reps+(e.perSide?'/SIDE':'')+' REPS';
+const wtLabel=e=>e.dbs?wt(e)+' LB'+(e.dbs>1?' EA':''):'BODYWEIGHT';
+
+function stopTimer(){clearInterval(tick);tick=null;T=null}
+
+function renderList(){
+  view='list';stopTimer();clearInterval(anim);wakeOff();
+  const dn=EX.filter(e=>done(e)>=e.sets).length;
+  const totalSets=EX.reduce((a,e)=>a+e.sets,0),doneSets=EX.reduce((a,e)=>a+done(e),0);
+  const pct=Math.round(doneSets/totalSets*100);
+  const wk=weekDays(),wkDone=wk.filter(d=>S.hist[d.key]).length;
+  const td=wk.find(d=>d.today);
+  screen.innerHTML=`
+    <div class="hdr"><div><h1>LIVING.WIP</h1><div class="sub">35-MIN DUMBBELL</div></div>
+      <div style="text-align:right"><div class="pct">${pct}%</div><div class="sub">${dn}/${EX.length} DONE</div></div></div>
+    <div class="week">${wk.map(d=>`<div class="wd ${d.sched?'s':''} ${S.hist[d.key]?'d':''} ${d.today?'t':''}">${d.label}</div>`).join('')}</div>
+    ${allDone()?'<div class="banner">★ ALL CLEAR ★<br>NICE WORK TODAY</div>'
+      :`<div class="banner">${td.sched?'WORKOUT DAY<br>MON / WED / FRI':'REST DAY<br>OPTIONAL SESSION'}</div>`}
+    ${EX.map(e=>{
+      const d=done(e);
+      return `<button class="item ${d>=e.sets?'done':''}" data-id="${e.id}">
+        <div class="nm">${e.name}</div>
+        <div class="meta"><span>${e.sets}× ${target(e)}</span>
+          <span class="dots">${Array.from({length:e.sets},(_,i)=>`<span class="dot ${i<d?'on':''}"></span>`).join('')}</span></div>
+        <div class="meta"><span>REST ${e.rest}S</span><span>${wtLabel(e)}</span></div>
+      </button>`}).join('')}
+    <div class="foot">THIS WEEK: ${wkDone}/3 WORKOUTS<br>SETS RESET EVERY MIDNIGHT</div>`;
+  screen.querySelectorAll('.item').forEach(b=>b.onclick=()=>openEx(b.dataset.id));
+}
+
+function openEx(id){
+  stopTimer();clearInterval(anim);view=id;wakeOn();
+  const e=cur();
+  screen.innerHTML=`
+    <div class="hdr"><h1 style="font-size:10px;line-height:1.5">${e.name}</h1><div class="sub">${e.tag}</div></div>
+    <canvas id="cv"></canvas>
+    <div id="panel"></div>
+    <div class="clabel">SETS</div>
+    <div class="checks" id="checks"></div>
+    ${e.dbs?`<div class="row"><span>WEIGHT${e.dbs>1?' (EACH)':''}</span><span class="adj"><button id="wm">−</button><b id="wv"></b><button id="wp">+</button></span></div>`:''}
+    <ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+  if(e.dbs){$('#wm').onclick=()=>adjW(-5);$('#wp').onclick=()=>adjW(5)}
+  const cv=$('#cv'),t0=performance.now();
+  anim=setInterval(()=>art(cv,id,(performance.now()-t0)/1000),110);
+  art(cv,id,0);
+  drawChecks();drawPanel();
+}
+
+function drawChecks(){
+  const e=cur();if(!e)return;
+  const d=done(e);
+  $('#checks').innerHTML=Array.from({length:e.sets},(_,i)=>`<button class="chk ${i<d?'on':''}" data-i="${i}">${i<d?'✓':''}</button>`).join('');
+  document.querySelectorAll('.chk').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;stopTimer();
+    S.done[e.id]=i<done(e)?i:i+1;checkHistory();drawChecks();drawPanel();
+  });
+  if(e.dbs)$('#wv').textContent=wt(e)+' LB';
+}
+function adjW(d){const e=cur();S.w[e.id]=Math.min(150,Math.max(5,wt(e)+d));save();$('#wv').textContent=wt(e)+' LB';}
+
+function drawPanel(){
+  const e=cur();if(!e)return;
+  const d=done(e),p=$('#panel');let h='';
+  if(d>=e.sets){
+    const nx=nextEx();
+    h=`<div class="banner" style="margin-top:12px">★ ${e.name} COMPLETE ★</div>
+       <div class="btns"><button class="sbtn" id="main">${nx?'NEXT: '+nx.tag+' ▶':'FINISH ▶'}</button></div>`;
+  }else if(T&&T.mode==='rest'){
+    h=`<div class="label">REST · NEXT: SET ${d+1} OF ${e.sets}</div>
+       <div class="timer run" id="tm">${fmt(T.running?(T.end-Date.now())/1000:T.remaining)}</div>
+       <div class="bar"><i id="bar"></i></div>
+       <div class="btns"><button class="sbtn" id="main">SKIP REST ▶</button><button class="sbtn alt" id="alt">+15 SEC</button></div>`;
+  }else if(T&&T.mode==='hold'){
+    h=`<div class="label">HOLD · SET ${d+1} OF ${e.sets}</div>
+       <div class="timer ${T.running?'run':''}" id="tm">${fmt(T.running?(T.end-Date.now())/1000:T.remaining)}</div>
+       <div class="bar"><i id="bar"></i></div>
+       <div class="btns"><button class="sbtn" id="main">${T.running?'❚❚ PAUSE':'▶ RESUME'}</button><button class="sbtn alt" id="alt">CANCEL</button></div>`;
+  }else{
+    h=`<div class="label">SET ${d+1} OF ${e.sets}</div>
+       <div class="big">${e.hold?fmt(e.hold):e.reps}</div>
+       <div class="unit">${e.hold?'HOLD':'REPS'+(e.perSide?' PER SIDE':'')}</div>
+       <div class="btns"><button class="sbtn" id="main">${e.hold?'▶ START HOLD':'✓ SET DONE'}</button></div>`;
+  }
+  p.innerHTML=h;
+  $('#main').onclick=mainAction;
+  if($('#alt'))$('#alt').onclick=altAction;
+  updateTimer();
+}
+
+function nextEx(){
+  const i=EX.findIndex(x=>x.id===view);
+  for(let k=1;k<EX.length;k++){const n=EX[(i+k)%EX.length];if(done(n)<n.sets)return n}
+  return null;
+}
+
+function startTimer(mode,secs){
+  clearInterval(tick);
+  T={mode,total:secs,remaining:secs,end:Date.now()+secs*1000,running:true};
+  tick=setInterval(updateTimer,200);drawPanel();
+}
+function updateTimer(){
+  if(!T||!T.running)return;
+  const rem=(T.end-Date.now())/1000,tm=$('#tm'),bar=$('#bar');
+  if(tm)tm.textContent=fmt(rem);
+  if(bar)bar.style.width=Math.min(100,Math.max(0,(1-rem/T.total)*100))+'%';
+  if(rem<=0)finishTimer();
+}
+function finishTimer(){
+  clearInterval(tick);tick=null;
+  const mode=T.mode;T=null;
+  if(mode==='hold')completeSet();
+  else{beep(3);drawPanel()}
+}
+function completeSet(){
+  const e=cur();
+  S.done[e.id]=Math.min(e.sets,done(e)+1);checkHistory();
+  stopTimer();
+  if(done(e)>=e.sets){beep(4);drawChecks();drawPanel()}
+  else{beep(2);drawChecks();startTimer('rest',e.rest)}
+}
+
+function mainAction(){
+  unlockAudio();
+  const e=cur();if(!e)return;
+  if(done(e)>=e.sets){const nx=nextEx();nx?openEx(nx.id):renderList();return}
+  if(T&&T.mode==='rest'){stopTimer();drawPanel();return}                       // skip rest
+  if(T&&T.mode==='hold'){                                                      // pause / resume
+    if(T.running){T.remaining=(T.end-Date.now())/1000;T.running=false;clearInterval(tick)}
+    else{T.end=Date.now()+T.remaining*1000;T.running=true;tick=setInterval(updateTimer,200)}
+    drawPanel();return;
+  }
+  if(e.hold)startTimer('hold',e.hold);else completeSet();
+}
+function altAction(){
+  if(!T)return;
+  if(T.mode==='rest'){T.end+=15000;T.total+=15;updateTimer()}                  // +15 sec
+  else{stopTimer();drawPanel()}                                                // cancel hold
+}
+
+$('#btnB').onclick=()=>{if(view!=='list')renderList()};
+$('#btnA').onclick=()=>{
+  if(view==='list'){const nx=EX.find(e=>done(e)<e.sets);if(nx)openEx(nx.id)}
+  else{const m=$('#main');if(m)m.click()}
+};
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)return;
+  if(S.date!==today()){load();checkHistory();if(view==='list')renderList()}
+  if(view!=='list')wakeOn();
+  if(T&&T.running)updateTimer();
+});
+
+load();checkHistory();renderList();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
